@@ -1,0 +1,99 @@
+4.
+async def fetch(session,url):
+    async with session.get(url) as response:
+        return await response.json()
+
+async def fetch_twoapis(url1,url2):
+    async with aiohttp.clientSession() as session:
+        result1,result2 = await asyncio.gather(
+            fetch(session,url1),
+            fetch(session,url2),
+        )
+    return result1,result2
+	
+7.
+def lcs(nums):
+    num_set = set(nums)
+    longest = 0
+    for n in num_set:
+        if n-1 not in num_set:
+            length = 1
+            while n + length in num_set:
+                length += 1
+            longest = max(longest,length)
+    return longest
+
+if __name__ == "__main__":
+    nums = [100,4,200,1,3,2]
+    print(lcs(nums))
+	
+8.
+def count_seg(s,d,m):
+    n = len(s)
+    if m>n:
+        return 0
+    window_s = sum(s[:m])
+    count = 1 if window_s == d else 0
+    for i in range(1,n-m+1):
+        window_s += s[i+m-1] - s[i-1]
+        if window_s == d:
+            count+=1
+    return count
+
+if __name__ == "__main__":
+    s = [2,2,1,3,2]
+    print(count_seg(s,4,2))
+	
+9.
+def count_pattern(grid,pattern):
+    rows,cols = len(grid),len(grid[0])
+    prows,pcols = len(pattern),len(pattern[0])
+    for i in range(rows - prows + 1):
+        for j in range(cols - pcols + 1):
+            match = True
+            for p in range(prows):
+                if grid[i + p][j:j + pcols] != pattern[p]:
+                    match = False
+            if match:
+                return "YES"
+    return "NO"
+    
+if __name__ == "__main__":
+    grid = [  
+         '7283455864',  
+         '6731158619',  
+         '8988242643',  
+         '3830589324',  
+         '2229505813',  
+         '5633845374',  
+         '6473530293',  
+         '7053106601'] 
+    pattern =  [  
+         '9505',  
+         '3845',  
+         '3530']  
+    print(count_pattern(grid,pattern))
+	
+5.
+from fastapi import FASTAPI
+import httpx
+
+app = FASTAPI()
+@app.get("/example")
+async def get_data():
+	async with httpx.AsyncClient() as client:
+		res = await client.get("https://example.com/example")
+		return res.json()
+
+
+7.
+SELECT
+	sale_id,
+	product_id,
+	sale_date,
+	amount,
+	ROUND(AVG(amount) OVER (PARTITION BY product_id ORDER BY sale_date RANGE BETWEEN INTERVAL '6 days'),2) AS avg_amount_last_7_days
+FROM Sales
+ORDER BY product_id,sale_date;
+
+
